@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Customer Application
+  shop-customer:
+    container_name: shop-customer
+    build:
+      context: ./customer-app
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Database
+      - MONGODB_URI=${MONGODB_URI}
+      # Public URL
+      - NEXT_PUBLIC_SHOP_URL=${NEXT_PUBLIC_SHOP_URL}
+      - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_SHOP_URL}/api
+      # Auth Secret
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - uploads_data:/app/public/uploads
+
+  # Admin Application
+  shop-admin:
+    container_name: shop-admin
+    build:
+      context: ./admin-app
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "3001:85"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=85
+      # Database
+      - MONGODB_URI=${MONGODB_URI}
+      # Public URL
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_ADMIN_URL}/api
+      # Auth Secret
+      - JWT_SECRET=${JWT_SECRET}
+      # Super User
+      - SUPER_USER_EMAIL=${SUPER_USER_EMAIL}
+      - SUPER_USER_PASSWORD=${SUPER_USER_PASSWORD}
+    volumes:
+      - uploads_data:/app/public/uploads
+
+volumes:
+  uploads_data:
